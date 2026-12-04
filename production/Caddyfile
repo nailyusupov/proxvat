@@ -1,0 +1,15 @@
+www.proxvat.uz {
+    redir https://proxvat.uz{uri} permanent
+}
+proxvat.uz {
+    header Referrer-Policy no-referrer
+    @private path /admin/* /*/voucher/* /*/success/* /healthz/
+    header @private X-Robots-Tag "noindex, nofollow"
+    handle_path /static/* {
+        root * /srv/static
+        file_server
+    }
+    handle {
+        reverse_proxy web:8000
+    }
+}

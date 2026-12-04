@@ -6,7 +6,12 @@ COPY={
 'ru':['Эндуро-туры в Ташкенте и Узбекистане','Туда, где заканчивается асфальт.','Однодневные эндуро-приключения в горах Узбекистана. Мы предоставляем всё необходимое. Открой для себя горы с совершенно другой стороны.','Выбрать дату прохвата','Всё уже включено','Мотоцикл|Экипировка|Трансфер из Ташкента|Гид|Базовое обучение','Участники','Стоимость всей группы','Демонстрация: заявки пока не принимаются.','Свободные даты','Нет доступных дат','Пн|Вт|Ср|Чт|Пт|Сб|Вс'],
 'en':['Enduro tours in Tashkent and Uzbekistan','Where the asphalt ends.','One-day enduro adventures in the mountains of Uzbekistan. We provide everything you need. Discover the mountains from a new perspective.','Choose your adventure date','Everything is included','Motorcycle|Protective gear|Transfer from Tashkent|Guide|Basic training','Riders','Total group price','Demo: booking requests are not yet accepted.','Available dates','No available dates','Mon|Tue|Wed|Thu|Fri|Sat|Sun'],
 'uz':['Toshkent va O‘zbekistonda enduro turlari','Asfalt tugagan joyda.','O‘zbekiston tog‘larida bir kunlik enduro sarguzashtlari. Barcha zarur jihozlarni taqdim etamiz. Tog‘larni yangicha kashf eting.','Sayohat sanasini tanlang','Barchasi kiritilgan','Mototsikl|Himoya jihozlari|Toshkentdan transfer|Gid|Boshlang‘ich ta’lim','Ishtirokchilar','Guruh uchun umumiy narx','Demo: arizalar hozircha qabul qilinmaydi.','Bo‘sh sanalar','Bo‘sh sanalar yo‘q','Du|Se|Ch|Pa|Ju|Sh|Ya']}
-def robots(request): return HttpResponse('User-agent: *\nDisallow: /\n',content_type='text/plain')
+def robots(request):
+    import os
+    rules = 'User-agent: *\nDisallow: /\n'
+    if os.getenv('ENABLE_INDEXING') == '1':
+        rules = 'User-agent: *\nDisallow: /admin/\nDisallow: /*/success/\nDisallow: /*/voucher/\nSitemap: https://proxvat.uz/sitemap.xml\n'
+    return HttpResponse(rules, content_type='text/plain')
 def sitemap(request): return HttpResponse('<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'+''.join(f'<url><loc>https://proxvat.uz/{l}/</loc></url>' for l in COPY)+'</urlset>',content_type='application/xml')
 
 from .content import CONTENT, KEYS
