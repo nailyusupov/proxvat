@@ -3,7 +3,7 @@
 const marker=document.getElementById('px-analytics');
 const lang=document.documentElement.lang;
 const copy={ru:['Разрешить аналитические cookies? Они помогают улучшать сайт.','Разрешить','Отклонить','Настройки cookies'],en:['Allow analytics cookies to help improve the website?','Allow','Decline','Cookie settings'],uz:['Saytni yaxshilash uchun tahliliy cookie fayllariga ruxsat berasizmi?','Ruxsat berish','Rad etish','Cookie sozlamalari']}[lang];
-if(!marker||!copy||location.hostname!=='proxvat.uz'||location.search||!/^\/(ru|uz|en)\/(success\/)?$/.test(location.pathname))return;
+if(!marker||!copy||location.hostname!=='proxvat.uz'||[...new URLSearchParams(location.search).keys()].some(k=>!['utm_source','utm_medium','utm_campaign','utm_content','utm_term','utm_id','gtm_debug'].includes(k))||!/^\/(ru|uz|en)\/(success\/)?$/.test(location.pathname))return;
 const key='px_analytics_consent_v1';let consent=null,loaded=false,leadSent=false,started=false;
 try{consent=localStorage.getItem(key)}catch(e){}
 const push=(event,params={})=>{if(consent==='yes'&&loaded)window.dataLayer.push({event,language:lang,...params})};
