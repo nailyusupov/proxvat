@@ -2,7 +2,7 @@ www.proxvat.uz {
     redir https://proxvat.uz{uri} permanent
 }
 proxvat.uz {
-    header Referrer-Policy no-referrer
+    header Referrer-Policy same-origin
     @private path /admin/* /*/voucher/* /*/success/* /healthz/
     header @private X-Robots-Tag "noindex, nofollow"
     handle_path /static/* {
