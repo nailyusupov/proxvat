@@ -25,5 +25,18 @@ services:
       db:
         condition: service_healthy
     command: sh -c 'python manage.py migrate && python manage.py runserver 0.0.0.0:8000'
+  bot:
+    build: .
+    env_file: .env
+    environment:
+      DB_HOST: db
+    volumes:
+      - .:/app
+    depends_on:
+      db:
+        condition: service_healthy
+    command: sh -c 'python manage.py migrate && python manage.py runbot'
+    profiles: [telegram]
+    restart: unless-stopped
 volumes:
   pgdata:

@@ -72,3 +72,11 @@ class VoucherAdmin(admin.ModelAdmin):
         url=base+route if base else request.build_absolute_uri(route)
         out=io.BytesIO(); qrcode.make(url).save(out,format='PNG')
         return HttpResponse(out.getvalue(),content_type='image/png')
+
+from .models import TelegramDetails
+@admin.register(TelegramDetails)
+class TelegramDetailsAdmin(admin.ModelAdmin):
+    list_display=("request","chat_id","notified")
+    readonly_fields=("request","chat_id","participants","notified")
+    def has_add_permission(self,request): return False
+    def has_delete_permission(self,request,obj=None): return False

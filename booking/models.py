@@ -42,3 +42,13 @@ class Voucher(models.Model):
     active=models.BooleanField(default=True)
     used=models.BooleanField(default=False)
     def __str__(self): return str(self.token)
+
+class TelegramDetails(models.Model):
+    request=models.OneToOneField(Request,on_delete=models.CASCADE,related_name="telegram_details")
+    chat_id=models.BigIntegerField()
+    participants=models.JSONField(default=list)
+    notified=models.BooleanField(default=False)
+
+class TelegramDraft(models.Model):
+    chat_id=models.BigIntegerField(unique=True)
+    data=models.JSONField(default=dict)
