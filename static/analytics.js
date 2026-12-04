@@ -1,0 +1,18 @@
+(()=>{
+'use strict';
+const marker=document.getElementById('px-analytics');
+const lang=document.documentElement.lang;
+const copy={ru:['Разрешить аналитические cookies? Они помогают улучшать сайт.','Разрешить','Отклонить','Настройки cookies'],en:['Allow analytics cookies to help improve the website?','Allow','Decline','Cookie settings'],uz:['Saytni yaxshilash uchun tahliliy cookie fayllariga ruxsat berasizmi?','Ruxsat berish','Rad etish','Cookie sozlamalari']}[lang];
+if(!marker||!copy||location.hostname!=='proxvat.uz'||location.search||!/^\/(ru|uz|en)\/(success\/)?$/.test(location.pathname))return;
+const key='px_analytics_consent_v1';let consent=null,loaded=false,leadSent=false,started=false;
+try{consent=localStorage.getItem(key)}catch(e){}
+const push=(event,params={})=>{if(consent==='yes'&&loaded)window.dataLayer.push({event,language:lang,...params})};
+function load(){if(loaded)return;loaded=true;window.dataLayer=window.dataLayer||[];window.dataLayer.push({'gtm.start':Date.now(),event:'gtm.js'});const s=document.createElement('script');s.async=true;s.src='https://www.googletagmanager.com/gtm.js?id=GTM-PWWFKZ5L';s.referrerPolicy='no-referrer';document.head.append(s);if(marker.dataset.lead==='1'&&!leadSent){leadSent=true;const kind=marker.dataset.kind;if(['date','gift','redeem'].includes(kind)){push('generate_lead',{booking_kind:kind});if(kind==='gift')push('gift_booking');if(kind==='redeem')push('voucher_redeem')}}}
+const panel=document.createElement('aside');panel.setAttribute('aria-label',copy[3]);panel.style.cssText='position:fixed;bottom:16px;left:16px;right:16px;max-width:460px;z-index:1000;background:#171b17;color:#fff;padding:16px;border:1px solid #626c53;border-radius:12px;box-shadow:0 4px 24px #0005';const msg=document.createElement('p');msg.textContent=copy[0];panel.append(msg);
+function button(label,fn){const b=document.createElement('button');b.type='button';b.textContent=label;b.style.cssText='margin:4px;padding:8px 12px;cursor:pointer';b.onclick=fn;return b}
+function choose(value){const was=consent;consent=value;try{localStorage.setItem(key,value)}catch(e){}panel.hidden=true;if(value==='yes')load();else if(was==='yes'){document.cookie.split(';').forEach(c=>{const n=c.split('=')[0].trim();if(/^_ga(?:_|$)|^_gid$|^_gat/.test(n)){for(const domain of ['', '; domain=proxvat.uz','; domain=.proxvat.uz'])document.cookie=n+'=; Max-Age=0; path=/'+domain+'; Secure; SameSite=Lax'}});location.reload()}}
+panel.append(button(copy[1],()=>choose('yes')),button(copy[2],()=>choose('no')));document.body.append(panel);panel.hidden=consent==='yes'||consent==='no';const settings=button(copy[3],()=>{panel.hidden=false});(document.querySelector('footer')||document.body).append(settings);if(consent==='yes')load();
+document.addEventListener('click',e=>{const a=e.target.closest('a');if(a){const href=a.getAttribute('href');const events={'https://t.me/proxvatuz_bot':'telegram_click','https://t.me/proxvatuz':'manager_click','https://www.instagram.com/proxvat.uz/':'instagram_click'};if(events[href])push(events[href]);if(/^\/(ru|uz|en)\/$/.test(href)&&href!==`/${lang}/`)push('language_change',{target_language:href.split('/')[1]});if(href==='#booking'&&!started){started=true;push('begin_booking')}}const b=e.target.closest('#calendar button');if(b&&!b.disabled)push('select_date')});
+document.addEventListener('change',e=>{if(e.target.id==='riders')push('select_group_size',{group_size:Number(e.target.value)})});
+const form=document.querySelector('form.booking');if(form)form.addEventListener('focusin',()=>{if(!started){started=true;push('begin_booking')}});
+})();

@@ -22,3 +22,13 @@ def voucher_page(request,lang,token):
     c=labels(lang)
     v=get_object_or_404(Voucher.objects.select_related('purchase'),token=token)
     return render(request,'communication.html',{'lang':lang,'msg':c,'obj':v.purchase,'voucher_page':True,'unavailable':not v.active or v.used,'heading':c['gift_head'],'recipient':v.purchase.recipient_name})
+
+@never_cache
+def success_clean(request,lang):
+    import os
+    c=labels(lang)
+    token=request.session.get('last_booking')
+    if not token: raise Http404
+    obj=get_object_or_404(Request,token=token)
+    pending=request.session.pop('analytics_lead_pending',False)
+    return render(request,'communication.html',{'lang':lang,'msg':c,'obj':obj,'heading':c['success'],'analytics_enabled':os.getenv('ENABLE_ANALYTICS') == '1','analytics_lead':pending,'analytics_kind':obj.kind})

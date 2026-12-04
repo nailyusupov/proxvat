@@ -1,3 +1,4 @@
+import os
 from django.shortcuts import render
 from django.http import Http404,HttpResponse
 from django.utils.timezone import localdate
@@ -61,9 +62,10 @@ def home(request,lang):
                 if len(recipient)>120: raise ValueError()
                 obj=Request.objects.create(recipient_name=recipient,kind=kind,date=chosen,riders=n,levels=levels,price=price,name=name,contact=contact,voucher=voucher)
             request.session['last_booking']=str(obj.token)
-            return redirect('booking_success',lang=lang,token=obj.token)
+            request.session['analytics_lead_pending']=True
+            return redirect('booking_success_clean',lang=lang)
         except (ValueError,Day.DoesNotExist,Voucher.DoesNotExist): error=True
     booked=Request.objects.filter(status='confirmed',date__isnull=False).values_list('date',flat=True)
     days=[{'date':d.date.isoformat(),'prices':[d.price1,d.price2,d.price3,d.price4]} for d in Day.objects.filter(available=True,date__gte=today).exclude(date__in=booked)]
     gear=list(zip('helmet balaclava armor jersey pants knees gloves boots'.split(),c['gear_items'].split('|')))
-    return render(request,'home.html',dict(msg=labels(lang),recipient_label={'ru':'Имя получателя подарка (необязательно)','en':'Gift recipient name (optional)','uz':'Sovg‘a oluvchining ismi (ixtiyoriy)'}[lang],c=c,gear=gear,lang=lang,title=t[0],headline=t[1],description=t[2]+' '+c['novice'],cta=t[3],included=t[4],services=t[5].split('|'),riders=t[6],total=t[7],dates=t[9],empty=t[10],weekdays=t[11].split('|'),days=days,today=today.isoformat(),gift_prices=prices,voucher=voucher,voucher_price=voucher.purchase.price if voucher else None,voucher_riders=voucher.purchase.riders if voucher else None,error=error,submitted=request.GET.get('submitted')=='1'))
+    return render(request,'home.html',dict(indexing=os.getenv('ENABLE_INDEXING') == '1', analytics_enabled=os.getenv('ENABLE_ANALYTICS') == '1' and not code, msg=labels(lang),recipient_label={'ru':'Имя получателя подарка (необязательно)','en':'Gift recipient name (optional)','uz':'Sovg‘a oluvchining ismi (ixtiyoriy)'}[lang],c=c,gear=gear,lang=lang,title=t[0],headline=t[1],description=t[2]+' '+c['novice'],cta=t[3],included=t[4],services=t[5].split('|'),riders=t[6],total=t[7],dates=t[9],empty=t[10],weekdays=t[11].split('|'),days=days,today=today.isoformat(),gift_prices=prices,voucher=voucher,voucher_price=voucher.purchase.price if voucher else None,voucher_riders=voucher.purchase.riders if voucher else None,error=error,submitted=request.GET.get('submitted')=='1'))

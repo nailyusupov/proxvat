@@ -1,0 +1,1 @@
+{% load static %}{% if analytics_enabled %}<div id="px-analytics" data-lead="{% if analytics_lead %}1{% else %}0{% endif %}" data-kind="{{ analytics_kind|default:'' }}" hidden></div><script src="{% static 'analytics.js' %}" defer></script>{% endif %}
