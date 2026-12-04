@@ -5,7 +5,7 @@ from django.db import transaction
 from django.utils.timezone import localdate
 from asgiref.sync import sync_to_async
 from aiogram import Bot, Dispatcher, F
-from aiogram.filters import CommandStart, Command
+from aiogram.filters import CommandStart, Command as TelegramCommand
 from aiogram.types import Message, ReplyKeyboardMarkup, KeyboardButton, ReplyKeyboardRemove
 from booking.models import Day, Request, Voucher, GiftTariff, TelegramDetails, TelegramDraft
 log=logging.getLogger(__name__)
@@ -87,7 +87,7 @@ class Command(BaseCommand):
         asyncio.run(self.run(token,manager))
     async def run(self,token,manager):
         bot=Bot(token); dp=Dispatcher()
-        @dp.message(Command('id'),F.chat.type=='private')
+        @dp.message(TelegramCommand('id'),F.chat.type=='private')
         async def chatid(m): await m.answer(str(m.chat.id))
         @dp.message(CommandStart(),F.chat.type=='private')
         async def start(m):
@@ -97,7 +97,7 @@ class Command(BaseCommand):
                 except ValueError: v=None
                 if v: await choose_date(m,dict(kind='redeem',voucher=arg[2:],riders=v['riders'])); return
             await menu(m)
-        @dp.message(Command('cancel'),F.chat.type=='private')
+        @dp.message(TelegramCommand('cancel'),F.chat.type=='private')
         async def cancel(m): await menu(m)
         @dp.message(F.chat.type=='private',F.text)
         async def handle(m:Message):
